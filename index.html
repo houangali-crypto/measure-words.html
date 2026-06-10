@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>量词 Liàngcí — Chinese Measure Words | Full Interactive Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B; --red-lt: #FDECEA; --red-dk: #922B21;
+    --ink: #1A1A2E; --ink2: #3D3D5C; --mist: #F5F3EE;
+    --paper: #FFFDF9; --gold: #D4A843; --gold-lt: #FBF3E0;
+    --jade: #1D6E4F; --jade-lt: #E4F2EC; --border: #E0DBD0;
+    --correct: #1D6E4F; --wrong: #C0392B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--mist);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 2rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+    z-index: 2;
+  }
+  .header-bg-char {
+    position: absolute;
+    top: -30px; right: -20px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 200px;
+    color: rgba(255,255,255,0.04);
+    pointer-events: none;
+  }
+  .header-title .zh {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .header-title .py { font-size: 1rem; color: rgba(255,255,255,0.5); }
+  .header-title .en { font-size: 0.9rem; color: rgba(255,255,255,0.35); }
+  .score-badge {
+    background: var(--red);
+    border-radius: 12px;
+    padding: 0.8rem 1.5rem;
+    text-align: center;
+    min-width: 110px;
+  }
+  .score-badge .score-num { font-size: 1.8rem; font-weight: 600; }
+  .score-badge .score-label { font-size: 0.7rem; opacity: 0.8; text-transform: uppercase; }
+  .tabs {
+    background: var(--ink2);
+    border-bottom: 2px solid rgba(255,255,255,0.06);
+    overflow-x: auto;
+  }
+  .tabs-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: flex;
+    gap: 0;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.45);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.8rem 1.2rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: rgba(255,255,255,0.8); }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--gold); }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  
+  /* Reference Page */
+  .ref-intro {
+    background: var(--gold-lt);
+    border: 1px solid #E8D5A0;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .filter-btn {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { background: var(--ink); color: #fff; }
+  .filter-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .mw-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .mw-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+  .card-top { background: var(--ink); padding: 0.8rem 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .card-zh { font-family: 'Noto Serif SC', serif; font-size: 2rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.5rem; }
+  .speak-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: white;
+    transition: 0.15s;
+  }
+  .speak-btn:hover { background: var(--gold); transform: scale(1.02); }
+  .card-meta { flex: 1; }
+  .card-py { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+  .card-cat { font-size: 0.65rem; background: rgba(255,255,255,0.12); border-radius: 4px; padding: 2px 6px; display: inline-block; margin-top: 4px; }
+  .card-body { padding: 0.8rem 1rem; }
+  .card-en { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .card-desc { font-size: 0.78rem; color: var(--ink2); line-height: 1.45; margin-bottom: 0.8rem; }
+  .stroke-gif { display: block; margin: 0.5rem auto; max-width: 80px; background: #f5f0e6; border-radius: 10px; padding: 3px; }
+  .examples-list { list-style: none; }
+  .examples-list li {
+    font-size: 0.78rem;
+    padding: 0.4rem 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .ex-text { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .ex-zh { font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: var(--red); }
+  .ex-py { color: var(--ink2); font-size: 0.7rem; }
+  .ex-en { color: #888; font-size: 0.7rem; }
+  .speak-sm {
+    background: var(--mist);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.7rem;
+    cursor: pointer;
+  }
+  .speak-sm:hover { background: var(--gold); color: white; }
+
+  /* Flashcards */
+  .fc-controls { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1.2rem; align-items: center; }
+  .fc-controls select, .fc-controls label { font-size: 0.85rem; padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); }
+  .fc-progress { margin-left: auto; font-size: 0.8rem; background: var(--paper); border: 1px solid var(--border); border-radius: 20px; padding: 0.3rem 0.9rem; }
+  .flashcard-area { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+  .flashcard-wrap { width: 100%; max-width: 500px; perspective: 1000px; }
+  .flashcard {
+    width: 100%;
+    height: 280px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.4s ease;
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .fc-front { background: var(--ink); }
+  .fc-front .big-char { font-size: 4.5rem; font-weight: 700; color: #fff; font-family: 'Noto Serif SC', serif; }
+  .fc-front .fc-pinyin { font-size: 1rem; color: rgba(255,255,255,0.5); margin-top: 0.5rem; }
+  .fc-front .fc-hint { font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-top: 1rem; }
+  .fc-back { background: var(--paper); transform: rotateY(180deg); }
+  .fc-back .fc-meaning { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .fc-back .fc-desc { font-size: 0.8rem; color: var(--ink2); margin-bottom: 0.8rem; }
+  .fc-back .fc-examples { font-size: 0.75rem; color: var(--red); line-height: 1.6; }
+  .fc-nav { display: flex; gap: 0.6rem; }
+  .fc-btn {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 1.2rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .fc-btn:hover { background: var(--ink); color: #fff; }
+  .fc-btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+  .fc-btn.primary:hover { background: var(--red-dk); }
+
+  /* Quiz */
+  .quiz-header { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; align-items: center; }
+  .quiz-type-row { display: flex; gap: 0.5rem; }
+  .qtype-btn {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .qtype-btn.active { background: var(--red); color: #fff; }
+  .quiz-progress-bar { background: var(--border); height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 1.2rem; }
+  .quiz-progress-fill { height: 100%; background: var(--red); width: 0%; transition: width 0.3s; }
+  .quiz-card { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; max-width: 600px; margin: 0 auto; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+  .option-btn {
+    background: var(--mist);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .option-btn:hover:not(:disabled) { background: var(--gold-lt); }
+  .option-btn.correct { background: var(--jade-lt); border-color: var(--jade); }
+  .option-btn.wrong { background: var(--red-lt); border-color: var(--red); }
+  .feedback-box { border-radius: 8px; padding: 0.7rem 1rem; font-size: 0.85rem; margin-bottom: 1rem; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--jade-lt); color: var(--jade); }
+  .feedback-box.wrong { background: var(--red-lt); color: var(--red-dk); }
+  .next-btn { background: var(--ink); color: #fff; border: none; border-radius: 8px; padding: 0.5rem 1.8rem; cursor: pointer; display: none; }
+  .next-btn.show { display: inline-block; }
+  .results-card { text-align: center; padding: 1.5rem; }
+  .results-big { font-size: 3rem; font-weight: 700; color: var(--red); }
+
+  /* Sorting */
+  .sort-sentence { background: var(--paper); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--border); }
+  .word-bank, .drop-zone { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; padding: 0.5rem; border-radius: 8px; min-height: 50px; }
+  .word-bank { border: 1.5px dashed var(--border); background: var(--mist); }
+  .drop-zone { border: 1.5px dashed var(--red); background: #FFF9F9; position: relative; }
+  .drop-zone:empty::before { content: 'Drop words here →'; position: absolute; color: #ccc; font-size: 0.75rem; top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+  .word-chip {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 6px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.1s;
+  }
+  .word-chip:hover { opacity: 0.85; transform: scale(1.02); }
+  .word-chip.in-drop { background: var(--red); }
+  .sort-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.4rem 1.2rem;
+    margin-right: 0.5rem;
+    cursor: pointer;
+  }
+  .sort-reset { background: #aaa; }
+  .sort-feedback { font-size: 0.8rem; margin-top: 0.6rem; padding: 0.5rem; border-radius: 6px; display: none; }
+  .sort-feedback.show { display: block; }
+  .sort-feedback.correct { background: var(--jade-lt); color: var(--jade); }
+  .sort-feedback.wrong { background: var(--red-lt); color: var(--red-dk); }
+
+  @media (max-width: 600px) {
+    .header-inner { flex-direction: column; align-items: center; text-align: center; }
+    .options-grid { grid-template-columns: 1fr; }
+    .flashcard { height: 250px; }
+    .fc-front .big-char { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-bg-char">量</div>
+  <div class="header-inner">
+    <div class="header-title">
+      <div class="zh">量词 · 中文计数器</div>
+      <div class="py">liàngcí — measure words</div>
+      <div class="en">Flashcards + Quiz + Sentence Builder</div>
+    </div>
+    <div class="score-badge">
+      <div class="score-num" id="total-score">0</div>
+      <div class="score-label">Points</div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="reference">📖 Reference</button>
+    <button class="tab-btn" data-tab="flashcards">🃏 Flashcards</button>
+    <button class="tab-btn" data-tab="quiz">✏️ Quiz</button>
+    <button class="tab-btn" data-tab="sorting">🔀 Sentence Builder</button>
+  </div>
+</div>
+
+<main>
+  <div id="section-reference" class="section active"></div>
+  <div id="section-flashcards" class="section"></div>
+  <div id="section-quiz" class="section"></div>
+  <div id="section-sorting" class="section"></div>
+</main>
+
+<script>
+  // ========== STROKE ORDER MAP ==========
+  const strokeMap = {
+    '个': 'https://bishun.net/assets/bishun/donghua/bishundonghua-20010.gif',
+    '只': 'https://bishun.net/assets/bishun/donghua/bishundonghua-21482.gif',
+    '条': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26465.gif',
+    '本': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26412.gif',
+    '张': 'https://bishun.net/assets/bishun/donghua/bishundonghua-24352.gif',
+    '把': 'https://bishun.net/assets/bishun/donghua/bishundonghua-25226.gif',
+    '杯': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26479.gif',
+    '匹': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26479.gif',
+    '位': 'https://bishun.net/assets/bishun/donghua/bishundonghua-20301.gif',
+    '群': 'https://bishun.net/assets/bishun/donghua/bishundonghua-32676.gif',
+    '棵': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26869.gif',
+    '朵': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26421.gif',
+    '辆': 'https://bishun.net/assets/bishun/donghua/bishundonghua-36742.gif',
+    '架': 'https://bishun.net/assets/bishun/donghua/bishundonghua-26550.gif',
+    '件': 'https://bishun.net/assets/bishun/donghua/bishundonghua-20214.gif',
+    '次': 'https://bishun.net/assets/bishun/donghua/bishundonghua-27425.gif'
+  };
+
+  // ========== DATA ==========
+  const MW = [
+    { zh:'个', py:'gè', en:'general counter', cat:'objects', desc:'Most versatile measure word. Used for people and general objects.', examples:[{zh:'三个人',py:'sān gè rén',en:'three people'},{zh:'一个苹果',py:'yī gè píngguǒ',en:'one apple'}] },
+    { zh:'只', py:'zhī', en:'small animals / one of a pair', cat:'animals', desc:'For small animals, birds, insects, and paired body parts.', examples:[{zh:'一只猫',py:'yī zhī māo',en:'one cat'},{zh:'两只手',py:'liǎng zhī shǒu',en:'two hands'}] },
+    { zh:'条', py:'tiáo', en:'long flexible things', cat:'objects', desc:'For long, flexible things: fish, rivers, roads, trousers.', examples:[{zh:'一条鱼',py:'yī tiáo yú',en:'one fish'},{zh:'一条河',py:'yī tiáo hé',en:'one river'}] },
+    { zh:'本', py:'běn', en:'bound volumes', cat:'objects', desc:'For books, magazines, dictionaries.', examples:[{zh:'一本书',py:'yī běn shū',en:'one book'}] },
+    { zh:'张', py:'zhāng', en:'flat objects', cat:'objects', desc:'For flat things: paper, tables, tickets, faces.', examples:[{zh:'一张纸',py:'yī zhāng zhǐ',en:'one paper'},{zh:'两张票',py:'liǎng zhāng piào',en:'two tickets'}] },
+    { zh:'把', py:'bǎ', en:'handled objects', cat:'objects', desc:'For objects with handles: umbrella, knife, chair.', examples:[{zh:'一把伞',py:'yī bǎ sǎn',en:'one umbrella'}] },
+    { zh:'杯', py:'bēi', en:'cup of liquid', cat:'objects', desc:'For cups/glasses of beverage.', examples:[{zh:'一杯茶',py:'yī bēi chá',en:'a cup of tea'}] },
+    { zh:'匹', py:'pǐ', en:'horses / cloth bolt', cat:'animals', desc:'For horses and bolts of fabric.', examples:[{zh:'一匹马',py:'yī pǐ mǎ',en:'one horse'}] },
+    { zh:'位', py:'wèi', en:'people (polite)', cat:'people', desc:'Polite measure word for people.', examples:[{zh:'一位老师',py:'yī wèi lǎoshī',en:'a teacher'}] },
+    { zh:'群', py:'qún', en:'groups/crowds', cat:'people', desc:'For crowds/groups of people or animals.', examples:[{zh:'一群人',py:'yī qún rén',en:'a crowd'}] },
+    { zh:'棵', py:'kē', en:'plants/trees', cat:'nature', desc:'For trees, flowers, plants.', examples:[{zh:'一棵树',py:'yī kē shù',en:'one tree'}] },
+    { zh:'朵', py:'duǒ', en:'flowers/clouds', cat:'nature', desc:'For flowers and fluffy clouds.', examples:[{zh:'一朵花',py:'yī duǒ huā',en:'one flower'}] },
+    { zh:'辆', py:'liàng', en:'wheeled vehicles', cat:'transport', desc:'For cars, buses, bicycles.', examples:[{zh:'一辆车',py:'yī liàng chē',en:'one car'}] },
+    { zh:'架', py:'jià', en:'aircraft / machines', cat:'transport', desc:'For airplanes, pianos, large frames.', examples:[{zh:'一架飞机',py:'yī jià fēijī',en:'one airplane'}] },
+    { zh:'件', py:'jiàn', en:'items / matters', cat:'abstract', desc:'For clothing, luggage, affairs.', examples:[{zh:'一件事',py:'yī jiàn shì',en:'one matter'}] },
+    { zh:'次', py:'cì', en:'times / occurrences', cat:'abstract', desc:'For number of times an action occurs.', examples:[{zh:'一次机会',py:'yī cì jīhuì',en:'one opportunity'}] }
+  ];
+
+  const SENTENCES = [
+    { target:'I have two cats.', words:['我','有','两','只','猫'], answer:'我有两只猫', py:'Wǒ yǒu liǎng zhī māo', note:'只 (zhī) for small animals' },
+    { target:'She bought three books.', words:['她','买了','三','本','书'], answer:'她买了三本书', py:'Tā mǎile sān běn shū', note:'本 (běn) for books' },
+    { target:'We want two cups of tea.', words:['我们','想要','两','杯','茶'], answer:'我们想要两杯茶', py:'Wǒmen xiǎng yào liǎng bēi chá', note:'杯 (bēi) for cups of liquid' },
+    { target:'There is one big tree.', words:['有','一','棵','大树'], answer:'有一棵大树', py:'Yǒu yī kē dà shù', note:'棵 (kē) for trees' }
+  ];
+
+  // ========== GLOBAL STATE ==========
+  let totalPoints = 0;
+  let fcList = [], fcIndex = 0, fcFlipped = false;
+  let quizQuestions = [], quizCurrent = 0, quizScore = 0, quizType = 'mc', quizAnswered = false;
+  let sortStates = [];
+
+  // ========== HELPERS ==========
+  function addPoints(p) { totalPoints += p; document.getElementById('total-score').innerText = totalPoints; }
+  function speak(text) { if (!window.speechSynthesis) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.85; window.speechSynthesis.speak(u); }
+
+  // ========== REFERENCE PAGE ==========
+  function renderReference() {
+    const container = document.getElementById('section-reference');
+    container.innerHTML = `
+      <div class="ref-intro">✍️ Click 🔊 to hear pronunciation. Stroke animations below each character.</div>
+      <div class="filter-row" id="filter-row"></div>
+      <div class="cards-grid" id="cards-grid"></div>
+    `;
+    const cats = ['all','people','animals','objects','nature','abstract','transport'];
+    const filterRow = document.getElementById('filter-row');
+    filterRow.innerHTML = cats.map(c => `<button class="filter-btn ${c==='all'?'active':''}" data-cat="${c}">${c.charAt(0).toUpperCase()+c.slice(1)}</button>`).join('');
+    
+    const grid = document.getElementById('cards-grid');
+    grid.innerHTML = MW.map(m => {
+      const strokeGif = strokeMap[m.zh] ? `<img class="stroke-gif" src="${strokeMap[m.zh]}" alt="${m.zh} stroke" loading="lazy" onerror="this.style.display='none'">` : '';
+      return `
+        <div class="mw-card" data-cat="${m.cat}">
+          <div class="card-top">
+            <div class="card-zh">${m.zh} <button class="speak-btn" data-text="${m.zh}">🔊</button></div>
+            <div class="card-meta"><div class="card-py">${m.py}</div><div class="card-cat">${m.cat}</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-en">${m.en}</div>
+            <div class="card-desc">${m.desc}</div>
+            ${strokeGif}
+            <ul class="examples-list">
+              ${m.examples.map(e => `<li><div class="ex-text"><span class="ex-zh">${e.zh}</span><span class="ex-py">${e.py}</span><span class="ex-en">${e.en}</span></div><button class="speak-sm" data-text="${e.zh}">🔊</button></li>`).join('')}
+            </ul>
+          </div>
+        </div>`;
+    }).join('');
+    
+    document.querySelectorAll('.speak-btn, .speak-sm').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); speak(btn.dataset.text); }));
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const cat = this.dataset.cat;
+      document.querySelectorAll('.mw-card').forEach(card => card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none');
+    }));
+  }
+
+  // ========== FLASHCARDS ==========
+  function initFlashcards() {
+    const filter = document.getElementById('fc-filter')?.value || 'all';
+    const order = document.getElementById('fc-order')?.value || 'normal';
+    fcList = MW.filter(m => filter === 'all' || m.cat === filter);
+    if (order === 'random') fcList = [...fcList].sort(() => Math.random() - 0.5);
+    fcIndex = 0;
+    fcFlipped = false;
+    document.getElementById('flashcard')?.classList.remove('flipped');
+    renderFlashcard();
+  }
+  function renderFlashcard() {
+    if (!fcList.length) return;
+    const m = fcList[fcIndex];
+    document.getElementById('fc-char').innerText = m.zh;
+    document.getElementById('fc-py').innerText = m.py;
+    document.getElementById('fc-meaning').innerText = m.en;
+    document.getElementById('fc-desc').innerText = m.desc;
+    document.getElementById('fc-examples').innerHTML = m.examples.map(e => `${e.zh} — ${e.en}`).join('<br>');
+    document.getElementById('fc-progress').innerText = `${fcIndex+1}/${fcList.length}`;
+    document.getElementById('btn-prev').disabled = fcIndex === 0;
+    document.getElementById('btn-next').disabled = fcIndex === fcList.length - 1;
+  }
+  function flipCard() { fcFlipped = !fcFlipped; document.getElementById('flashcard').classList.toggle('flipped', fcFlipped); if (fcFlipped) addPoints(1); }
+  function nextCard() { if (fcIndex < fcList.length - 1) { fcIndex++; renderFlashcard(); fcFlipped = false; document.getElementById('flashcard').classList.remove('flipped'); } }
+  function prevCard() { if (fcIndex > 0) { fcIndex--; renderFlashcard(); fcFlipped = false; document.getElementById('flashcard').classList.remove('flipped'); } }
+  
+  function renderFlashcardsPage() {
+    document.getElementById('section-flashcards').innerHTML = `
+      <div class="fc-controls">
+        <select id="fc-filter"><option value="all">All</option><option value="people">People</option><option value="animals">Animals</option><option value="objects">Objects</option><option value="nature">Nature</option><option value="abstract">Abstract</option><option value="transport">Transport</option></select>
+        <select id="fc-order"><option value="normal">Sequential</option><option value="random">Random</option></select>
+        <div class="fc-progress" id="fc-progress">0/0</div>
+      </div>
+      <div class="flashcard-area">
+        <div class="flashcard-wrap"><div class="flashcard" id="flashcard"><div class="fc-face fc-front"><div class="big-char" id="fc-char">?</div><div class="fc-pinyin" id="fc-py">?</div><div class="fc-hint">Tap to flip</div></div><div class="fc-face fc-back"><div class="fc-meaning" id="fc-meaning"></div><div class="fc-desc" id="fc-desc"></div><div class="fc-examples" id="fc-examples"></div></div></div></div>
+        <div class="fc-nav"><button class="fc-btn" id="btn-prev">← Prev</button><button class="fc-btn primary" id="flipBtn">Flip</button><button class="fc-btn" id="btn-next">Next →</button></div>
+        <button class="fc-btn" id="resetFlash">↺ Restart</button>
+      </div>`;
+    document.getElementById('fc-filter').addEventListener('change', () => initFlashcards());
+    document.getElementById('fc-order').addEventListener('change', () => initFlashcards());
+    document.getElementById('btn-prev').addEventListener('click', prevCard);
+    document.getElementById('btn-next').addEventListener('click', nextCard);
+    document.getElementById('flipBtn').addEventListener('click', flipCard);
+    document.getElementById('resetFlash').addEventListener('click', () => initFlashcards());
+    initFlashcards();
+  }
+
+  // ========== QUIZ ==========
+  function generateQuiz() {
+    const shuffled = [...MW].sort(() => Math.random() - 0.5).slice(0, 6);
+    quizQuestions = shuffled.map(mw => ({ mw, ex: mw.examples[0], opts: [mw, ...MW.filter(m => m.zh !== mw.zh).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5) }));
+    quizCurrent = 0; quizScore = 0; quizAnswered = false;
+    updateQuizProgress(); renderQuizQuestion();
+  }
+  function updateQuizProgress() { document.getElementById('qpf').style.width = ((quizCurrent + 1) / quizQuestions.length * 100) + '%'; }
+  function renderQuizQuestion() {
+    if (quizCurrent >= quizQuestions.length) { renderQuizResult(); return; }
+    const q = quizQuestions[quizCurrent];
+    const filled = q.ex.zh.replace(q.mw.zh, '<span class="blank">___</span>');
+    const labels = ['A', 'B', 'C', 'D'];
+    if (quizType === 'mc') {
+      document.getElementById('quiz-area').innerHTML = `
+        <div class="quiz-card"><div class="quiz-q-num">${quizCurrent+1}/${quizQuestions.length}</div><div class="quiz-q-sentence">${filled}</div><div class="quiz-q-py">${q.ex.py} — ${q.ex.en.replace(q.mw.en, '___')}</div>
+        <div class="options-grid">${q.opts.map((opt, i) => `<button class="option-btn" data-opt="${opt.zh}" data-correct="${q.mw.zh}"><span class="option-label">${labels[i]}</span><div><div class="opt-zh">${opt.zh}</div><div class="opt-py">${opt.py}</div><div class="opt-en">${opt.en}</div></div></button>`).join('')}</div>
+        <div class="feedback-box" id="fb"></div><button class="next-btn" id="nextQuizBtn">Next →</button></div>`;
+      document.querySelectorAll('.option-btn').forEach(btn => btn.addEventListener('click', function() {
+        if (quizAnswered) return;
+        const chosen = this.dataset.opt, correct = this.dataset.correct;
+        const isCor = chosen === correct;
+        if (isCor) { quizScore++; addPoints(10); }
+        quizAnswered = true;
+        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+        const fb = document.getElementById('fb');
+        fb.classList.add('show', isCor ? 'correct' : 'wrong');
+        fb.innerHTML = isCor ? `✓ Correct! ${correct}` : `✗ Wrong. Answer: ${correct}`;
+        document.getElementById('nextQuizBtn').classList.add('show');
+      }));
+      document.getElementById('nextQuizBtn')?.addEventListener('click', () => { quizCurrent++; quizAnswered = false; updateQuizProgress(); renderQuizQuestion(); });
+    } else {
+      document.getElementById('quiz-area').innerHTML = `
+        <div class="quiz-card"><div class="quiz-q-num">${quizCurrent+1}/${quizQuestions.length}</div><div class="quiz-q-sentence">${filled}</div><div class="quiz-q-py">${q.ex.py}</div>
+        <div style="margin:1rem 0"><input id="fillInp" type="text" placeholder="Type measure word" style="padding:0.5rem;border-radius:8px;border:1px solid var(--border);"><button class="fc-btn primary" id="checkFillBtn">Check</button></div>
+        <div class="feedback-box" id="fb"></div><button class="next-btn" id="nextQuizBtn">Next →</button></div>`;
+      document.getElementById('checkFillBtn').addEventListener('click', () => {
+        if (quizAnswered) return;
+        const val = document.getElementById('fillInp').value.trim();
+        const isCor = val === q.mw.zh;
+        if (isCor) { quizScore++; addPoints(10); }
+        quizAnswered = true;
+        const fb = document.getElementById('fb');
+        fb.classList.add('show', isCor ? 'correct' : 'wrong');
+        fb.innerHTML = isCor ? `✓ Correct! ${q.mw.zh}` : `✗ Answer: ${q.mw.zh}`;
+        document.getElementById('nextQuizBtn').classList.add('show');
+      });
+      document.getElementById('nextQuizBtn')?.addEventListener('click', () => { quizCurrent++; quizAnswered = false; updateQuizProgress(); renderQuizQuestion(); });
+    }
+  }
+  function renderQuizResult() {
+    document.getElementById('quiz-area').innerHTML = `<div class="results-card"><div class="results-big">${quizScore}/${quizQuestions.length}</div><div class="results-label">Quiz Complete</div><button class="fc-btn primary" id="restartQuiz">New Quiz</button></div>`;
+    document.getElementById('restartQuiz')?.addEventListener('click', () => generateQuiz());
+  }
+  function renderQuizPage() {
+    document.getElementById('section-quiz').innerHTML = `
+      <div class="quiz-header"><div class="quiz-type-row"><button class="qtype-btn active" data-type="mc">Multiple Choice</button><button class="qtype-btn" data-type="fill">Fill in Blank</button></div><button class="fc-btn" id="newQuizBtn">New Quiz ↺</button></div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpf"></div></div><div id="quiz-area"></div>`;
+    document.querySelectorAll('.qtype-btn').forEach(btn => btn.addEventListener('click', function() {
+      document.querySelectorAll('.qtype-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      quizType = this.dataset.type;
+      generateQuiz();
+    }));
+    document.getElementById('newQuizBtn').addEventListener('click', () => generateQuiz());
+    generateQuiz();
+  }
+
+  // ========== SORTING ==========
+  function initSorting() {
+    sortStates = SENTENCES.map((s, i) => ({ ...s, bank: [...s.words].sort(() => Math.random() - 0.5), drop: [], checked: false, id: i }));
+    renderSorting();
+  }
+  function renderSorting() {
+    const area = document.getElementById('sorting-area');
+    area.innerHTML = sortStates.map((s, i) => `
+      <div class="sort-sentence" data-id="${i}"><div class="sort-q-label">Sentence ${i+1}</div><div class="sort-target">"${s.target}"</div>
+      <div class="word-bank" id="bank-${i}">${s.bank.map((w, idx) => `<span class="word-chip" data-w="${w}" data-idx="${idx}">${w}</span>`).join('')}</div>
+      <div class="drop-zone" id="drop-${i}">${s.drop.map((item, j) => `<span class="word-chip in-drop" data-did="${j}" data-word="${item.w}">${item.w}</span>`).join('')}</div>
+      <button class="sort-btn" data-id="${i}">Check ✓</button><button class="sort-btn sort-reset" data-id="${i}">Reset</button>
+      <div class="sort-feedback" id="sf-${i}"></div></div>`).join('');
+    
+    document.querySelectorAll('.word-bank .word-chip').forEach(el => el.addEventListener('click', (e) => {
+      const sid = parseInt(el.closest('.sort-sentence').dataset.id);
+      const w = el.dataset.w, idx = parseInt(el.dataset.idx);
+      if (sortStates[sid].checked) return;
+      sortStates[sid].bank.splice(idx, 1);
+      sortStates[sid].drop.push({ w, origIdx: idx });
+      renderSorting();
+    }));
+    document.querySelectorAll('.drop-zone .word-chip').forEach(el => el.addEventListener('click', (e) => {
+      const sid = parseInt(el.closest('.sort-sentence').dataset.id);
+      const word = el.dataset.word;
+      if (sortStates[sid].checked) return;
+      const dropIdx = sortStates[sid].drop.findIndex(d => d.w === word);
+      if (dropIdx !== -1) {
+        const item = sortStates[sid].drop[dropIdx];
+        sortStates[sid].bank.splice(item.origIdx, 0, item.w);
+        sortStates[sid].drop.splice(dropIdx, 1);
+        renderSorting();
+      }
+    }));
+    document.querySelectorAll('.sort-btn[data-id]').forEach(btn => btn.addEventListener('click', (e) => {
+      const sid = parseInt(btn.dataset.id);
+      if (btn.innerText === 'Reset') {
+        sortStates[sid] = { ...SENTENCES[sid], bank: [...SENTENCES[sid].words].sort(() => Math.random() - 0.5), drop: [], checked: false, id: sid };
+        renderSorting();
+        return;
+      }
+      const s = sortStates[sid];
+      const userAns = s.drop.map(d => d.w).join('');
+      const isCor = userAns === s.answer;
+      s.checked = true;
+      const fb = document.getElementById(`sf-${sid}`);
+      fb.classList.add('show', isCor ? 'correct' : 'wrong');
+      fb.innerHTML = isCor ? `✓ Correct! ${s.answer} — ${s.py}<br><small>${s.note}</small>` : `✗ Correct: ${s.answer} — ${s.py}`;
+      if (isCor) addPoints(15);
+      renderSorting();
+    }));
+  }
+  function renderSortingPage() { document.getElementById('section-sorting').innerHTML = '<div id="sorting-area"></div>'; initSorting(); }
+
+  // ========== TAB SWITCHING ==========
+  function switchTab(tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`section-${tabId}`).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    if (tabId === 'reference') renderReference();
+    if (tabId === 'flashcards') renderFlashcardsPage();
+    if (tabId === 'quiz') renderQuizPage();
+    if (tabId === 'sorting') renderSortingPage();
+  }
+
+  // ========== INITIAL RENDER ==========
+  renderReference();
+  renderFlashcardsPage();
+  renderQuizPage();
+  renderSortingPage();
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  switchTab('reference');
+</script>
+</body>
+</html>
